@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồ thị lợi nhuận P(x)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfcff;--grid:#cfe0f5;--ink:#1f3a8a;--soft:#4a5d93;--accent:#e0662b;--gain:#5aa9e6;--loss:#e07a7a;--card:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1b3d;--grid:#1f3166;--ink:#e6efff;--soft:#a9b9e6;--accent:#ff9a5c;--card:#14244d;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(16px,2.1vmin,52px)}
+body{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem;overflow-x:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:1.4rem 1.4rem}
+main{position:relative;width:100%;max-width:30rem;padding-top:4.5rem}
+.sheet{background:var(--card);border:2px solid var(--ink);border-radius:.4rem;padding:1.5rem 1.5rem 1.75rem;box-shadow:.5rem .5rem 0 var(--ink)}
+h1{font-size:1.7rem;font-weight:800;line-height:1.2}
+.formula{font-family:'Caveat',cursive;font-size:2.1rem;font-weight:700;color:var(--accent);margin:.15rem 0 .5rem}
+svg{display:block;width:100%;height:auto;margin:.25rem 0 .75rem}
+svg text{font-family:'Be Vietnam Pro',sans-serif;font-size:9px;fill:var(--soft)}
+svg .curve{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s ease-out .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+p{font-size:1rem;line-height:1.5;margin-bottom:1.25rem}
+.btn{display:block;padding:.85rem 1rem;border-radius:.4rem;background:var(--ink);color:var(--card);text-align:center;text-decoration:none;font-weight:800;font-size:1.15rem;border:2px solid var(--ink);transition:background .15s,color .15s}
+.btn:hover{background:var(--card);color:var(--ink)}
+.btn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.mascot{position:absolute;right:1.25rem;top:0;height:5.5rem;max-width:30%;object-fit:contain;pointer-events:none}
+@media (prefers-reduced-motion:reduce){svg .curve{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="sheet">
+    <h1>Giảm giá bao nhiêu thì lãi nhiều nhất?</h1>
+    <div class="formula">P(x) = −2x² + 30x + 1400</div>
+    <svg id="g" viewBox="0 0 400 240" role="img" aria-label="Đồ thị parabol P(x) có đỉnh I(7,5 ; 1512,5) và cắt trục hoành tại x = −20 và x = 35"></svg>
+    <p>Đỉnh của parabol là điểm cân bằng vàng. Mở đồ thị trên GeoGebra để xem vùng có lãi và vùng lỗ vốn.</p>
+    <a class="btn" href="https://www.geogebra.org/classic/ubt2pndp">Mở đồ thị GeoGebra</a>
+  </div>
+  <!-- Đặt ảnh của bạn tên tho.png cạnh index.html -->
+  <img class="mascot" src="tho.png" alt="" onerror="this.remove()">
+</main>
+<script>
+(function(){
+  var X=function(x){return 20+(x+25)*360/83},Y=function(y){return 10+(1900-y)*220/5200};
+  var P=function(x){return -2*x*x+30*x+1400};
+  function pts(a,b){var s=[];for(var x=a;x<=b+0.001;x+=0.5)s.push(X(x).toFixed(1)+','+Y(P(x)).toFixed(1));return s}
+  function area(a,b,c){return '<polygon points="'+X(a)+','+Y(0)+' '+pts(a,b).join(' ')+' '+X(b)+','+Y(0)+'" fill="'+c+'" fill-opacity=".28"/>'}
+  var h='';
+  for(var x=-20;x<=50;x+=10)h+='<line x1="'+X(x)+'" y1="10" x2="'+X(x)+'" y2="230" stroke="var(--grid)"/>';
+  for(var y=-3000;y<=1000;y+=1000)h+='<line x1="20" y1="'+Y(y)+'" x2="380" y2="'+Y(y)+'" stroke="var(--grid)"/>';
+  h+=area(-20,35,'var(--gain)')+area(35,55,'var(--loss)');
+  h+='<line x1="20" y1="'+Y(0)+'" x2="380" y2="'+Y(0)+'" stroke="var(--ink)" stroke-width="1.2"/>';
+  h+='<line x1="'+X(0)+'" y1="10" x2="'+X(0)+'" y2="230" stroke="var(--ink)" stroke-width="1.2"/>';
+  h+='<line x1="'+X(7.5)+'" y1="'+Y(0)+'" x2="'+X(7.5)+'" y2="'+Y(1512.5)+'" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  h+='<line x1="'+X(0)+'" y1="'+Y(1512.5)+'" x2="'+X(7.5)+'" y2="'+Y(1512.5)+'" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  h+='<path class="curve" pathLength="1" d="M'+pts(-25,56).join(' L')+'"/>';
+  [[-20,0,'var(--ink)'],[35,0,'#2f9e6b'],[0,1400,'var(--gain)'],[7.5,1512.5,'#d6382b']].forEach(function(p){h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4.2" fill="'+p[2]+'"/>'});
+  h+='<text x="'+(X(7.5)+8)+'" y="'+(Y(1512.5)-4)+'" style="fill:var(--accent);font-weight:600">I(7,5 ; 1512,5)</text>';
+  h+='<text x="'+(X(35)+6)+'" y="'+(Y(0)-7)+'">x = 35</text>';
+  h+='<text text-anchor="middle" x="'+X(-20)+'" y="'+(Y(0)+14)+'">−20</text>';
+  h+='<text text-anchor="end" x="'+(X(0)-7)+'" y="'+(Y(1400)-6)+'">1400</text>';
+  h+='<text x="372" y="'+(Y(0)+13)+'" text-anchor="end">x</text><text x="'+(X(0)+5)+'" y="19">P</text>';
+  document.getElementById('g').innerHTML=h;
+})();
+</script>
+</body>
+</html>
